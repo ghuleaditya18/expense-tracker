@@ -2,6 +2,14 @@
 
 Full-stack personal expense tracker built with **React (Vite)**, **FastAPI**, and **PostgreSQL / MySQL / SQLite** (via SQLAlchemy).
 
+## Screenshots
+
+### Dashboard Overview & Analytics
+![Dashboard Overview and Charts](Docs/Expenses%20chart.png)
+
+### Expense Form, Categories & History
+![Add Expense, Categories, and Expense History](Docs/Expenses%20History.png)
+
 ## Features Implemented
 
 ### Core Features
@@ -11,20 +19,29 @@ Full-stack personal expense tracker built with **React (Vite)**, **FastAPI**, an
 - **Newest-First Ledger & Total Spent**: View all expenses ordered newest first along with all-time and current-month spending totals.
 - **Relational Schema**: Separate `users`, `categories`, and `expenses` tables linked via foreign keys.
 
-### Bonus Features
+### Bonus Features Attempted
 - **Edit Expenses**: Update any expense's title, amount, category, date, or notes inline.
 - **Filters & Search**: Filter by category and date range, or search by title/notes.
-- **Spending Summary**: Visual breakdown of spending per category and per month.
-- **Monthly Budget & Alerts**: Set a monthly spending budget with progress bar and warning banners at >= 80% and over-budget.
+- **Spending Summary**: Visual SVG donut chart (per category) and bar chart (per month).
+- **Monthly Budget & Alerts**: Set a monthly spending budget with progress bar and warning banners at `>= 80%` and over-budget.
 - **Pagination**: Server-side paginated expense list (`page` and `limit`).
 - **CSV Export**: One-click CSV export of matching/filtered expenses.
 - **One-Command Setup**: `docker-compose.yml` running PostgreSQL, FastAPI, and React together.
-- **Automated Backend Tests**: `pytest` suite covering auth, CRUD, filtering, summary, export, and user isolation.
+- **Automated Backend Tests**: `pytest` suite covering auth, CRUD, filtering, summary, export, user isolation, and input validation.
+
+## Assumptions
+- **Database**: Relational tables (`users`, `categories`, `expenses`) are created automatically on startup via SQLAlchemy `Base.metadata.create_all`. PostgreSQL is used in `docker-compose.yml` and supported alongside MySQL (`pymysql`) and local SQLite via `DATABASE_URL`.
+- **Currency**: Monetary amounts are formatted in `USD` (`$`) and validated to at most 2 decimal places.
+- **Password Policy**: Registration enforces at least 8 characters including uppercase, lowercase, numeric, and special characters.
+- **Deleting a Category**: Deleting a category preserves linked expenses by clearing their `category_id` (`null` / Uncategorized).
 
 ## Project Structure
 
 ```text
 expense-tracker/
+├── Docs/
+│   ├── Expenses chart.png
+│   └── Expenses History.png
 ├── frontend/
 │   ├── public/
 │   ├── src/
@@ -44,6 +61,7 @@ expense-tracker/
 │   │   ├── styles/
 │   │   ├── App.jsx
 │   │   └── main.jsx
+│   ├── Dockerfile
 │   ├── vite.config.js
 │   └── package.json
 ├── backend/
@@ -56,9 +74,9 @@ expense-tracker/
 │   │   ├── dependencies/
 │   │   └── main.py
 │   ├── tests/
+│   ├── Dockerfile
 │   ├── requirements.txt
-│   ├── .env.example
-│   └── .env
+│   └── .env.example
 ├── docker-compose.yml
 ├── README.md
 └── .gitignore
@@ -78,17 +96,27 @@ docker compose up --build
 
 ### Option 2: Run Manually
 
-#### 1. Database (PostgreSQL, MySQL, or SQLite)
+#### 1. Configure Environment & Database (PostgreSQL, MySQL, or SQLite)
 
-By default, `backend/.env` uses `sqlite:///./expense_tracker.db` so it runs locally without extra DB configuration.  
-To use **PostgreSQL** or **MySQL**, update `DATABASE_URL` in `backend/.env` (examples in `backend/.env.example`):
+Copy `backend/.env.example` to `backend/.env`:
+
+```bash
+# Windows PowerShell
+Copy-Item backend\.env.example backend\.env
+
+# macOS / Linux
+cp backend/.env.example backend/.env
+```
+
+Update `DATABASE_URL` in `backend/.env` to connect to your PostgreSQL or MySQL database (or keep the default SQLite URL for quick testing):
 
 ```env
-# PostgreSQL
-DATABASE_URL=postgresql+psycopg2://postgres:your_password@localhost:5432/expense_tracker
+# PostgreSQL (psycopg v3 or psycopg2)
+DATABASE_URL=postgresql+psycopg://postgres:your_password@localhost:5432/expense_tracker
+# DATABASE_URL=postgresql+psycopg2://postgres:your_password@localhost:5432/expense_tracker
 
 # MySQL
-DATABASE_URL=mysql+pymysql://root:your_password@localhost:3306/expense_tracker
+# DATABASE_URL=mysql+pymysql://root:your_password@localhost:3306/expense_tracker
 ```
 
 #### 2. Backend (FastAPI)
@@ -116,4 +144,4 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser, register an account, and start tracking expenses.
+Open `http://localhost:5173` in your browser, create an account on `/register`, and start tracking expenses.
